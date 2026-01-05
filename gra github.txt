@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DAX Cosmetics: Assessment Centre</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Favicon (opcjonalnie) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧪</text></svg>">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #e2e8f0; overflow: hidden; }
+        
+        .system-window { background: #1e293b; border: 1px solid #334155; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+        .window-header { background: #0f172a; padding: 8px 12px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 600; color: #94a3b8; letter-spacing: 0.05em; }
+        
+        .order-paper { background: #fff; color: #1e293b; padding: 24px; font-family: 'Inter', sans-serif; font-size: 11px; overflow-y: auto; height: 100%; }
+        .order-title { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 4px; text-transform: uppercase; }
+        .section-header { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; border-bottom: 2px solid #cbd5e1; margin-top: 20px; margin-bottom: 8px; padding-bottom: 4px; }
+        
+        .data-table { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 10px; }
+        .data-table th { background: #f1f5f9; text-align: left; padding: 6px; border: 1px solid #cbd5e1; font-weight: 600; color: #475569; }
+        .data-table td { border: 1px solid #e2e8f0; padding: 4px 6px; vertical-align: middle; }
+        .data-table input:not(:disabled) { width: 100%; border: 1px solid #3b82f6; background-color: #eff6ff; padding: 4px; border-radius: 2px; font-family: 'JetBrains Mono', monospace; text-align: right; color: #1e40af; font-weight: 600; font-size: 10px;}
+        .data-table input:disabled { width: 100%; border: 1px solid #e2e8f0; background-color: #f8fafc; padding: 4px; border-radius: 2px; font-family: 'JetBrains Mono', monospace; text-align: right; color: #64748b; font-weight: 600; font-size: 10px; cursor: not-allowed; }
+        
+        .static-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #334155; }
+
+        .excel-grid { background: #fff; color: #334155; height: 100%; display: flex; flex-direction: column; font-size: 10px; }
+        .excel-table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+        .excel-th { background: #f8fafc; padding: 6px; text-align: left; border: 1px solid #e2e8f0; font-weight: 600; color: #64748b; position: sticky; top: 0; z-index: 10; }
+        .excel-td { padding: 4px 6px; border: 1px solid #f1f5f9; }
+        .excel-row:hover { background: #eff6ff; }
+        .filter-input { width: 100%; margin-top: 4px; padding: 2px 4px; border: 1px solid #cbd5e1; border-radius: 3px; font-size: 10px; }
+
+        .word-doc { background: white; color: black; padding: 40px; font-family: 'Times New Roman', serif; overflow-y: auto; height: 100%; line-height: 1.4; }
+        .kp-header { text-align: center; font-weight: bold; font-size: 14px; text-decoration: underline; margin-bottom: 20px; }
+        .kp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 20px; }
+        .kp-table th, .kp-table td { border: 1px solid black; padding: 6px; text-align: center; }
+        .kp-table th { background: #f0f0f0; }
+
+        .btn-primary { background: #2563eb; color: white; font-weight: 600; padding: 8px 16px; border-radius: 4px; transition: all 0.2s; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .tab-btn { padding: 8px 16px; font-size: 11px; font-weight: 600; color: #94a3b8; background: #1e293b; border-right: 1px solid #334155; transition: 0.2s; text-transform: uppercase; }
+        .tab-btn:hover { color: #e2e8f0; background: #334155; }
+        .tab-btn.active { color: #fff; background: #2563eb; }
+
+        .hidden { display: none !important; }
+        .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .dark-scroll::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .dark-scroll::-webkit-scrollbar-track { background: #1e293b; }
+        
+        .modal-overlay { background: rgba(0,0,0,0.95); backdrop-filter: blur(5px); }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center bg-slate-900">
+
+    <div class="fixed top-4 right-4 z-[100] flex gap-2">
+        <button id="fs-btn" class="text-[10px] text-slate-500 border border-slate-600 rounded px-3 py-1 hover:text-white uppercase tracking-wider transition-colors">⛶ Pełny Ekran</button>
+        <button onclick="showBrief()" class="text-[10px] text-blue-400 border border-blue-600 rounded px-3 py-1 hover:text-white hover:bg-blue-600 uppercase tracking-wider transition-colors">ℹ Instrukcja</button>
+    </div>
+
+    <!-- 1. LOGOWANIE -->
+    <div id="screen-login" class="system-window p-10 max-w-md w-full rounded-lg border-t-4 border-blue-600 shadow-2xl z-50">
+        <div class="mb-8 text-center">
+            <h1 class="text-2xl font-bold text-white mb-2">DAX COSMETICS</h1>
+            <p class="text-blue-400 text-xs font-mono tracking-widest uppercase">Portal Rekrutacyjny</p>
+        </div>
+        
+        <div id="login-step-1">
+            <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Adres E-mail kandydata</label>
+            <input type="email" id="candidate-email" class="w-full bg-slate-800 border border-slate-600 text-white p-3 rounded mb-4 focus:border-blue-500 focus:outline-none transition-colors" placeholder="jan.kowalski@example.com">
+            
+            <label class="block text-xs font-bold text-slate-400 mb-2 uppercase">Kod Aktywacyjny</label>
+            <input type="text" id="access-code" class="w-full bg-slate-800 border border-slate-600 text-white p-3 rounded mb-6 text-center font-mono tracking-[0.2em] uppercase focus:border-emerald-500 focus:outline-none" placeholder="_______">
+            
+            <button onclick="validateCode()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded transition-all transform hover:scale-[1.02]">ROZPOCZNIJ TEST</button>
+        </div>
+        
+        <div class="mt-6 border-t border-slate-700 pt-4 text-xs text-slate-500 text-center">
+            <p><strong>Uwaga:</strong> Test jednokrotnego podejścia.</p>
+            <p class="mt-1">Kod otrzymasz w e-mailu zapraszającym.</p>
+        </div>
+    </div>
+
+    <!-- 2. BRIEFING -->
+    <div id="screen-brief" class="hidden fixed inset-0 z-[60] flex items-center justify-center modal-overlay">
+        <div class="system-window max-w-4xl w-full h-[85vh] rounded-lg border-t-4 border-emerald-500 shadow-2xl overflow-hidden relative">
+            <button onclick="hideBrief()" class="absolute top-2 right-2 text-slate-400 hover:text-white p-2 text-xs uppercase">✕ Zamknij</button>
+            <div class="window-header">
+                <span>INSTRUKCJA OPERACYJNA</span>
+            </div>
+            <div class="p-8 overflow-y-auto dark-scroll text-slate-300 text-sm leading-relaxed space-y-6">
+                
+                <!-- OSTRZEŻENIE O KALKULATORZE -->
+                <div class="bg-yellow-900/20 border border-yellow-500/50 p-4 rounded flex items-start gap-4">
+                    <div class="text-3xl">🧮</div>
+                    <div>
+                        <strong class="text-yellow-400 uppercase text-xs tracking-wider block mb-1">Wymagane narzędzia</strong>
+                        <p class="text-slate-300 text-xs">Przygotuj <strong>kalkulator</strong> (fizyczny lub w telefonie). Będzie niezbędny do obliczeń JTKW i efektywności. <br><span class="text-red-400 font-bold">Nie używaj kalkulatora w komputerze, aby nie stracić fokusu okna!</span></p>
+                    </div>
+                </div>
+
+                <section>
+                    <h2 class="text-white font-bold text-lg mb-2">1. Cel Zadania</h2>
+                    <p>Twoim zadaniem jest poprawne rozliczenie Zlecenia Produkcyjnego oraz aktualizacja stanów magazynowych w systemie.</p>
+                </section>
+
+                <section>
+                    <h2 class="text-white font-bold text-lg mb-2">2. Zasady Logistyczne i Obliczeniowe</h2>
+                    <div class="space-y-4 mt-4">
+                        <!-- A -->
+                        <div class="flex gap-4 items-start">
+                            <div class="bg-slate-700 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center shrink-0 text-xs">A</div>
+                            <div>
+                                <strong class="text-white">Bilans Materiałowy:</strong>
+                                <p class="text-xs mt-1 text-slate-400">
+                                    W zleceniu pole <strong>"Ilość na"</strong> oznacza ilość <strong>pobraną z magazynu</strong> (całe opakowanie, np. mauzer, rolka).
+                                    <br>Musisz uzupełnić:
+                                    <ul class="list-disc list-inside mt-1 ml-2">
+                                        <li><strong>Ilość Zużyta:</strong> Ile faktycznie zeszło na produkt (zgodnie z normą/dozą).</li>
+                                        <li><strong>Ilość Zwrot:</strong> To, co zostało w opakowaniu (Pobranie - Zużycie).</li>
+                                        <li><strong>Nowy Stan Mag.:</strong> Stary stan (z bazy) - Pobranie + Zwrot.</li>
+                                    </ul>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- B -->
+                        <div class="flex gap-4 items-start">
+                            <div class="bg-slate-700 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center shrink-0 text-xs">B</div>
+                            <div>
+                                <strong class="text-white">Koszt JTKW (Jednostkowy Techniczny Koszt Wytworzenia):</strong>
+                                <p class="text-xs mt-1 text-slate-400">
+                                    Oblicz koszt materiałów na <strong>1 sztukę</strong> gotowego produktu.
+                                    <br>Ceny w magazynie są podane za jednostkę miary (np. za 1 litr masy, za 1 mb folii).
+                                    <br><em class="text-yellow-400">Musisz przeliczyć cenę z litra/metra na sztukę wyrobu używając DOZY!</em>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- C -->
+                        <div class="flex gap-4 items-start">
+                            <div class="bg-slate-700 text-white font-bold rounded-full w-6 h-6 flex items-center justify-center shrink-0 text-xs">C</div>
+                            <div>
+                                <strong class="text-white">Efektywność Pracy na Maszynie (MW1):</strong>
+                                <p class="text-xs mt-1 text-slate-400">
+                                    <strong>Normy Maszyn:</strong> MW1 = 1500 szt/h.<br>
+                                    Liczymy efektywność tylko dla <strong>DOBRYCH SZTUK</strong> (bez braków).<br>
+                                    Wzór: <code class="bg-slate-800 px-1 text-emerald-300">(Dobre Sztuki / (Czas pracy [h] * Norma MW1)) * 100%</code>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="mt-6 border-t border-slate-700 pt-4 text-center">
+                    <p class="text-red-400 font-bold text-xs uppercase mb-2">⚠ Zakaz zmiany zakładek w przeglądarce ⚠</p>
+                    <button onclick="startGame()" id="start-btn" class="btn-primary w-full py-3 text-sm tracking-wide">ROZUMIEM, URUCHOM SYSTEM</button>
+                    <button onclick="hideBrief()" id="resume-btn" class="hidden btn-primary w-full py-3 text-sm mt-6 bg-slate-600 hover:bg-slate-500">Wróć do zadania</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. GRA -->
+    <div id="screen-game" class="hidden absolute inset-0 z-10 p-2 flex gap-2 bg-slate-900 pt-12">
+        
+        <!-- LEWY PANEL: ZLECENIE -->
+        <div class="system-window w-5/12 rounded overflow-hidden flex flex-col h-full">
+            <div class="window-header">
+                <span>📝 ZLECENIE: ZZ26/01/101</span>
+                <span id="timer" class="text-emerald-400 font-mono">00:00</span>
+            </div>
+            
+            <div class="order-paper custom-scroll flex-1">
+                <div class="flex justify-between border-b-2 border-slate-800 pb-4 mb-6">
+                    <div>
+                        <div class="order-title">YOSKINE VOLUMETRY EXPERT</div>
+                        <div class="text-[10px] text-slate-500 uppercase tracking-wide">Krem na dzień 50ml</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-lg">10 000 SZT</div>
+                        <div class="text-[9px] text-slate-500 uppercase">Plan Produkcji</div>
+                    </div>
+                </div>
+
+                <div class="section-header">1. Raport Materiałowy & Stany Magazynowe</div>
+                <p class="text-[9px] text-gray-500 mb-2">Uzupełnij Zużycie, Zwrot oraz Nowy Stan Magazynowy.</p>
+                
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th width="20%">Nazwa</th>
+                            <th width="10%">Nr Zapasu</th>
+                            <th width="10%">Partia</th>
+                            <th width="8%">Doza</th>
+                            <th>Ilość na</th>
+                            <th>Zużycie</th>
+                            <th>Zwrot</th>
+                            <th class="bg-blue-50 border-blue-200 text-blue-900">NOWY STAN MAG.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Masa -->
+                        <tr>
+                            <td>MASA BASE</td>
+                            <td class="static-val">010217964</td>
+                            <td class="static-val">25108321</td>
+                            <td class="static-val text-center">0,05</td>
+                            <td><input type="text" value="1450" disabled></td>
+                            <td><input type="number" id="in-mass-used" placeholder="L"></td>
+                            <td><input type="number" id="in-mass-ret" placeholder="L"></td>
+                            <td><input type="number" id="in-mass-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="L"></td>
+                        </tr>
+                        <!-- Słoik -->
+                        <tr>
+                            <td>SŁOIK MB01</td>
+                            <td class="static-val">010216436</td>
+                            <td class="static-val">25111109</td>
+                            <td class="static-val text-center">1</td>
+                            <td><input type="text" value="10010" disabled></td>
+                            <td><input type="number" id="in-jar-used" placeholder="szt"></td>
+                            <td><input type="number" id="in-jar-ret" placeholder="szt"></td>
+                            <td><input type="number" id="in-jar-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="szt"></td>
+                        </tr>
+                        <!-- Platynka -->
+                        <tr>
+                            <td>PLATYNKA</td>
+                            <td class="static-val">010216387</td>
+                            <td class="static-val">25111104</td>
+                            <td class="static-val text-center">1</td>
+                            <td><input type="text" value="10000" disabled></td>
+                            <td><input type="number" id="in-plat-used" placeholder="szt"></td>
+                            <td><input type="number" id="in-plat-ret" placeholder="szt"></td>
+                            <td><input type="number" id="in-plat-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="szt"></td>
+                        </tr>
+                        <!-- Nakrętka -->
+                        <tr>
+                            <td>NAKRĘTKA JF69166</td>
+                            <td class="static-val">010215752</td>
+                            <td class="static-val">25111101</td>
+                            <td class="static-val text-center">1</td>
+                            <td><input type="text" value="12000" disabled></td>
+                            <td><input type="number" id="in-cap-used" placeholder="szt"></td>
+                            <td><input type="number" id="in-cap-ret" placeholder="szt"></td>
+                            <td><input type="number" id="in-cap-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="szt"></td>
+                        </tr>
+                        <!-- Etykieta -->
+                        <tr>
+                            <td>ETYKIETA YOSK...</td>
+                            <td class="static-val">010216431</td>
+                            <td class="static-val">25111107</td>
+                            <td class="static-val text-center">1</td>
+                            <td><input type="text" value="19340" disabled></td>
+                            <td><input type="number" id="in-label-used" placeholder="szt"></td>
+                            <td><input type="number" id="in-label-ret" placeholder="szt"></td>
+                            <td><input type="number" id="in-label-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="szt"></td>
+                        </tr>
+                        <!-- Folia -->
+                        <tr>
+                            <td>FOLIA SM4578622</td>
+                            <td class="static-val">010216431</td>
+                            <td class="static-val">25111105</td>
+                            <td class="static-val text-center">0,5</td>
+                            <td><input type="text" value="50000" disabled></td>
+                            <td><input type="number" id="in-foil-used" placeholder="mb"></td>
+                            <td><input type="number" id="in-foil-ret" placeholder="mb"></td>
+                            <td><input type="number" id="in-foil-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="mb"></td>
+                        </tr>
+                        <!-- Kartonik -->
+                        <tr>
+                            <td>KARTONIK</td>
+                            <td class="static-val">010216433</td>
+                            <td class="static-val">25002126</td>
+                            <td class="static-val text-center">1</td>
+                            <td><input type="text" value="15000" disabled></td>
+                            <td><input type="number" id="in-box-used" placeholder="szt"></td>
+                            <td><input type="number" id="in-box-ret" placeholder="szt"></td>
+                            <td><input type="number" id="in-box-stock" class="bg-blue-50 border-blue-300 font-bold" placeholder="szt"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="bg-blue-50 border border-blue-200 p-2 rounded text-[10px] text-blue-800 mb-6">
+                    <strong>Normy Maszyn (szt/h):</strong> MW1: 1500 | PR1: 3000
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 mb-6 mt-6">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">JTKW (1 szt.) [PLN]</label>
+                        <input type="number" step="0.0001" id="in-jtkw" class="w-full border p-2 rounded font-mono font-bold text-blue-600 bg-slate-50 border-slate-200">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Efektywność Pracy na Maszynie MW1 [%]</label>
+                        <input type="number" step="0.1" id="in-eff" class="w-full border p-2 rounded font-mono font-bold text-blue-600 bg-slate-50 border-slate-200">
+                    </div>
+                </div>
+
+                <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Raport Niezgodności</label>
+                <textarea id="in-errors" class="w-full border border-slate-300 p-2 text-[11px] h-16 rounded resize-none focus:border-blue-500 focus:outline-none" placeholder="Opisz błędy w danych..."></textarea>
+            
+                <button onclick="finishTest()" class="btn-primary w-full mt-6 py-3 shadow-lg">Zatwierdź Zlecenie</button>
+            </div>
+        </div>
+
+        <!-- PRAWY PANEL: DOKUMENTACJA -->
+        <div class="system-window w-7/12 rounded border-l border-slate-700 flex flex-col h-full overflow-hidden">
+            <div class="flex bg-slate-800 border-b border-slate-700 shrink-0">
+                <button onclick="switchTab('kp1')" class="tab-btn active" data-target="kp1">📄 Karta Pracy (MW1)</button>
+                <button onclick="switchTab('kp2')" class="tab-btn" data-target="kp2">📄 Karta Pracy (PR1)</button>
+                <button onclick="switchTab('warehouse')" class="tab-btn" data-target="warehouse">📦 Stan Magazynu</button>
+            </div>
+
+            <div class="flex-1 bg-slate-100 relative overflow-hidden">
+                <!-- TAB 1: KP MW1 -->
+                <div id="tab-kp1" class="tab-content h-full word-doc custom-scroll">
+                    <div class="kp-header">KARTA PRACY URZĄDZENIA</div>
+                    <table class="kp-table">
+                        <tr><td colspan="2"><strong>MASZYNA: MW 1</strong></td><td colspan="2">Data: 16.01.2026</td></tr>
+                        <tr><th>Godziny</th><th>Partia masy</th><th>Pobranie (Magazyn)</th><th>Operator</th></tr>
+                        <tr><td>06:00 - 14:00</td><td>25108321</td><td><strong>1450 kg</strong> (1 mauzer)</td><td>A. Kowalski</td></tr>
+                    </table>
+                    <br>
+                    <table class="kp-table">
+                        <tr><th>Produkt (Partia)</th><th>Wyprodukowano (Dobre)</th><th>Braki</th><th>Uwagi</th></tr>
+                        <tr><td>26016100</td><td>9 979 szt.</td><td>21 szt.</td><td>Koniec zlecenia.</td></tr>
+                    </table>
+                </div>
+
+                <!-- TAB 2: KP PR1 -->
+                <div id="tab-kp2" class="tab-content hidden h-full word-doc custom-scroll">
+                    <div class="kp-header">KARTA PRACY URZĄDZENIA</div>
+                    <table class="kp-table">
+                        <tr><td colspan="2"><strong>LINIA: PR 1</strong></td><td colspan="2">Data: 16.01.2026</td></tr>
+                        <tr><th>Godziny</th><th>Nr partii półprod.</th><th>Pobranie</th><th>Operator</th></tr>
+                        <tr><td>08:00 - 14:00</td><td>26016100</td><td>9979 szt.</td><td>K. Nowa</td></tr>
+                    </table>
+                    <br>
+                    <table class="kp-table">
+                        <tr><th>Produkt (Partia)</th><th>Spakowano</th><th>Braki</th><th>Uwagi</th></tr>
+                        <tr><td>26016110</td><td>9 979 szt.</td><td>0</td><td>-</td></tr>
+                    </table>
+                </div>
+
+                <!-- TAB 3: MAGAZYN (EXCEL) -->
+                <div id="tab-warehouse" class="tab-content hidden h-full flex flex-col">
+                    <div id="grid-warehouse" class="excel-grid custom-scroll"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. RAPORT -->
+    <div id="screen-result" class="hidden system-window p-8 max-w-2xl w-full rounded-lg shadow-2xl z-[70] fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 border-t-4 border-blue-500">
+        <h2 class="text-2xl font-bold text-white mb-4">Test Zakończony</h2>
+        <p class="text-slate-300 text-sm mb-6">Poniżej znajduje się Twój raport.</p>
+        <textarea id="final-report-text" class="w-full h-64 bg-slate-900 border border-slate-700 text-slate-300 font-mono text-xs p-4 rounded mb-4 focus:outline-none" readonly></textarea>
+        <div class="flex gap-4">
+            <button onclick="sendMail()" class="btn-primary w-full py-3 bg-emerald-600 hover:bg-emerald-500">WYŚLIJ E-MAIL</button>
+            <button onclick="copyReport()" class="w-1/3 bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded text-xs uppercase">Skopiuj do schowka</button>
+        </div>
+    </div>
+
+    <script>
+        // --- BAZA DANYCH ---
+        const warehouseData = [
+            {id:1, zapas:"PERFECTA INTIMA", nazwa:"SASZETKA H2D3FB8293UYFNO", seria:"21102351", kod:"010216383", stan:"23564000", jtkw:"0,8", pak:"120000"},
+            {id:2, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"MASA 1000 KG", seria:"25108322", kod:"010217964", stan:"1450", jtkw:"2,49355", pak:"1500"},
+            {id:3, zapas:"PERFECTA BRONZE", nazwa:"SŁOIK ME02", seria:"24025524", kod:"010215308", stan:"3458", jtkw:"4,054285714", pak:"182"},
+            {id:4, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"PLATYNKA 22PROSTA MO11", seria:"25111104", kod:"010216387", stan:"10290", jtkw:"4,3491", pak:"5000"},
+            {id:5, zapas:"PERFECTA EMOLIC BABY", nazwa:"SŁOIK MK57SDV", seria:"25002123", kod:"010216845", stan:"2912", jtkw:"7,74168254", pak:"182"},
+            {id:6, zapas:"PERFECTA SPA", nazwa:"PLATYNKA 22PROSTA MO5", seria:"24023522", kod:"010213419", stan:"36000", jtkw:"5,595096525", pak:"100000"},
+            {id:7, zapas:"PERFECTA PIELĘGNACJA CIAŁA", nazwa:"PLATYNKA 22PROSTA MO4", seria:"24023524", kod:"010214469", stan:"49100", jtkw:"6,998398438", pak:"100000"},
+            {id:8, zapas:"YOSKINE TSUBAKI BODY", nazwa:"FOLIA SM4578428 Błysk", seria:"24023523", kod:"010214012", stan:"15213", jtkw:"7,65", pak:"200000"},
+            {id:9, zapas:"PERFECTA SPA", nazwa:"FOLIA SM4578821 Mat", seria:"24025520", kod:"010214660", stan:"10258", jtkw:"5,435", pak:"200000"},
+            {id:10, zapas:"CELIA ZESTAWY", nazwa:"SŁOIK MK57SDV11", seria:"21102351", kod:"010216132", stan:"4550", jtkw:"7,49", pak:"182"},
+            {id:11, zapas:"YOSKINE VEGE ZOOM", nazwa:"FOLIA SM4578421 Błysk", seria:"24025522", kod:"010215262", stan:"9321", jtkw:"6,930456026", pak:"200000"},
+            {id:12, zapas:"PERFECTA CLEAN BEAUTY", nazwa:"NAKRĘTKA JF69189", seria:"24025521", kod:"010214914", stan:"1000", jtkw:"4,13764881", pak:"12000"},
+            {id:13, zapas:"PERFECTA ZESTAWY", nazwa:"PLATYNKA 22PROSTA MO9", seria:"24025525", kod:"010215353", stan:"25000", jtkw:"11,191", pak:"100000"},
+            {id:14, zapas:"YOSKINE MARYOKU SILK", nazwa:"FOLIA SM4578425 Błysk", seria:"24023521", kod:"010212089", stan:"15100", jtkw:"7,451117647", pak:"200000"},
+            {id:15, zapas:"YOSKINE MOON WAKAI", nazwa:"SASZETKA H2D3FB8293UYFNO", seria:"25002134", kod:"210000603", stan:"159000", jtkw:"8,728235294", pak:"159000"},
+            {id:16, zapas:"PERFECTA BUBBLE TEA FACE", nazwa:"PLATYNKA 22PROSTA MO4", seria:"25002121", kod:"010216672", stan:"14560", jtkw:"5,791982289", pak:"100000"},
+            {id:17, zapas:"PERFECTA BUBBLE TEA FACE", nazwa:"ETYKIETA YOSK65414368", seria:"25001120", kod:"010216669", stan:"13290", jtkw:"4,090077793", pak:"193400"},
+            {id:18, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"MASA 1000KG", seria:"25108323", kod:"010217965", stan:"1000", jtkw:"2,39355", pak:"1000"},
+            {id:19, zapas:"CELIA POMADKA OCHRONNA", nazwa:"FOLIA SM4578621 Mat", seria:"25002129", kod:"020201223", stan:"2370", jtkw:"2,5", pak:"200000"},
+            {id:20, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"MASA 1000KG", seria:"25108322", kod:"010217965", stan:"1000", jtkw:"2,39355", pak:"1000"},
+            {id:21, zapas:"CELIA CIENIE", nazwa:"KARTONIK 8DW9363", seria:"25002132", kod:"020201437", stan:"1074000", jtkw:"4", pak:"1074000"},
+            {id:22, zapas:"CELIA KONTURÓWKA", nazwa:"KARTONIK 8DW9364", seria:"25002130", kod:"020201354", stan:"756000", jtkw:"2,78899177", pak:"756000"},
+            {id:23, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"FOLIA SM4578622 Błysk", seria:"25111105", kod:"010216431", stan:"50000", jtkw:"0,62", pak:"25000"},
+            {id:24, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"NAKRĘTKA JF69166", seria:"25111106", kod:"010216434", stan:"15000", jtkw:"1,4558", pak:"3000"},
+            {id:25, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"ETYKIETA YOSK65414346", seria:"25111107", kod:"010216431", stan:"19340", jtkw:"0,846", pak:"193400"},
+            {id:26, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"KARTONIK 8DW4365", seria:"25111108", kod:"010216433", stan:"14279000", jtkw:"2,68465", pak:"14279000"},
+            {id:27, zapas:"YOSKINE GEISHA MASK", nazwa:"SŁOIK MK57SDV12", seria:"25002128", kod:"020201018", stan:"3640", jtkw:"2,265", pak:"182"},
+            {id:28, zapas:"PERFECTA PIELĘGNACJA CIAŁA", nazwa:"PLATYNKA 22ZAKRZYWIONA MO2", seria:"24025523", kod:"010215294", stan:"40680", jtkw:"0,724166667", pak:"100000"},
+            {id:29, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"SŁOIK MK57SDF", seria:"25111103", kod:"010215847", stan:"2002", jtkw:"0,782562814", pak:"182"},
+            {id:30, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"SASZETKA H2D3FB8293UYFNU", seria:"25111102", kod:"010215755", stan:"13851000", jtkw:"0,831993365", pak:"13851000"},
+            {id:31, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"ETYKIETA YOSK654143444", seria:"25111101", kod:"010214569", stan:"3595000", jtkw:"1,519654032", pak:"193400"},
+            {id:32, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"NAKRĘTKA JF69185", seria:"25111101", kod:"010215752", stan:"12000", jtkw:"1,029632229", pak:"12000"},
+            {id:33, zapas:"PERFECTA EYE PATCH", nazwa:"NAKRĘTKA JF691812", seria:"25025525", kod:"010215754", stan:"6391", jtkw:"0,770099192", pak:"12000"},
+            {id:34, zapas:"CELIA NUDE MAKE-UP", nazwa:"SŁOIK OWAL MB02", seria:"25002125", kod:"020200755", stan:"17836", jtkw:"4,768666667", pak:"182"},
+            {id:35, zapas:"CASHMERE DD", nazwa:"FOLIA SM4578421 Błysk", seria:"25002135", kod:"210000900", stan:"1700", jtkw:"8,55", pak:"200000"},
+            {id:36, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"FOLIA SM4578628 Mat", seria:"25111110", kod:"210000900", stan:"2900", jtkw:"9,380665025", pak:"200000"},
+            {id:37, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"KARTONIK 8DW9363", seria:"25111111", kod:"210000901", stan:"14279000", jtkw:"8,703333333", pak:"45000"},
+            {id:38, zapas:"CASHMERE DD", nazwa:"KARTONIK 8DW5364", seria:"23022123", kod:"210000915", stan:"151000", jtkw:"7,333333333", pak:"151000"},
+            {id:39, zapas:"PERFECTA MAKE-UP", nazwa:"NAKRĘTKA JF69185", seria:"23025525", kod:"010215841", stan:"474", jtkw:"5,129858586", pak:"12000"},
+            {id:40, zapas:"CELIA POMADKA UTLENIALNA", nazwa:"KARTONIK 8DW9365", seria:"25002126", kod:"020200938", stan:"45000", jtkw:"4,18", pak:"15000"},
+            {id:41, zapas:"CELIA POMADKA UTLENIALNA", nazwa:"KARTONIK 8DW9366", seria:"25002127", kod:"020200940", stan:"1539000", jtkw:"4,18", pak:"1539000"},
+            {id:42, zapas:"CELIA POMADKA-BŁYSZCZYK", nazwa:"KARTONIK 8DW9367", seria:"25002124", kod:"020156006", stan:"1298000", jtkw:"5,6425", pak:"1298000"},
+            {id:43, zapas:"PERFECTA BODY", nazwa:"NAKRĘTKA JF69188", seria:"25002133", kod:"020201477", stan:"4028", jtkw:"3,536", pak:"12000"},
+            {id:44, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"SŁOIK OWAL MB01", seria:"25111109", kod:"010216436", stan:"182000", jtkw:"8,583333333", pak:"182000"},
+            {id:45, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"MASA 1000KG", seria:"25108321", kod:"010217964", stan:"1450", jtkw:"2,39355", pak:"1500"},
+            {id:46, zapas:"YOSKINE VOLUMETRY EXPERT", nazwa:"SŁOIK MK57SDV13", seria:"25111112", kod:"210000926", stan:"146000", jtkw:"12,95805369", pak:"146000"},
+            {id:47, zapas:"PERFECTA BODY", nazwa:"SASZETKA H2D3FB8293UYFNO", seria:"25002131", kod:"020201422", stan:"21081000", jtkw:"3,827272727", pak:"21081000"},
+            {id:48, zapas:"YOSKINE HAIR CLINIC MEZO-THERAPY", nazwa:"ETYKIETA YOSK65414347", seria:"25002122", kod:"010216823", stan:"14300", jtkw:"7,66", pak:"193400"}
+        ];
+
+        let startTime;
+        let candidateEmail = "";
+        let timerInterval;
+        let isGameStarted = false;
+
+        function renderExcel() {
+            const container = document.getElementById("grid-warehouse");
+            const table = document.createElement("table");
+            table.className = "excel-table";
+            
+            const cols = [
+                {k:"zapas", l:"Seria Zapasu"}, {k:"nazwa", l:"Nazwa"}, {k:"seria", l:"Nr Serii"}, 
+                {k:"kod", l:"Nr Zapasu"}, {k:"stan", l:"Stan"}, {k:"jtkw", l:"Max JTKW"}, {k:"pak", l:"Pakowanie"}
+            ];
+
+            const thead = document.createElement("thead");
+            const trH = document.createElement("tr");
+            cols.forEach((c, idx) => {
+                const th = document.createElement("th");
+                th.className = "excel-th";
+                th.innerHTML = `<div>${c.l}</div>`;
+                const input = document.createElement("input");
+                input.className = "filter-input";
+                input.placeholder = "🔍";
+                input.onkeyup = (e) => filterTable(table, idx, e.target.value);
+                th.appendChild(input);
+                trH.appendChild(th);
+            });
+            thead.appendChild(trH);
+            table.appendChild(thead);
+
+            const tbody = document.createElement("tbody");
+            warehouseData.forEach(row => {
+                const tr = document.createElement("tr");
+                tr.className = "excel-row";
+                cols.forEach(c => {
+                    const td = document.createElement("td");
+                    td.className = "excel-td";
+                    td.innerText = row[c.k];
+                    if(c.k === 'seria') td.style.fontWeight = "bold";
+                    if(c.k === 'jtkw') td.style.textAlign = "right";
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            container.appendChild(table);
+        }
+
+        function filterTable(table, colIdx, text) {
+            const rows = table.querySelectorAll("tbody tr");
+            rows.forEach(row => {
+                const cell = row.children[colIdx].innerText.toLowerCase();
+                row.style.display = cell.includes(text.toLowerCase()) ? "" : "none";
+            });
+        }
+
+        function requestAccess() {
+            const email = document.getElementById('candidate-email').value;
+            if(!email.includes('@')) return alert("Podaj poprawny e-mail!");
+            candidateEmail = email;
+            document.getElementById('login-step-1').classList.add('hidden');
+            document.getElementById('login-step-2').classList.remove('hidden');
+        }
+
+        function validateCode() {
+            const code = document.getElementById('access-code').value.toUpperCase();
+            if(code !== "DAX2026") return alert("Nieprawidłowy kod!");
+            document.getElementById('screen-login').classList.add('hidden');
+            showBrief();
+        }
+
+        function showBrief() {
+            document.getElementById('screen-brief').classList.remove('hidden');
+            document.getElementById('screen-brief').classList.add('flex');
+        }
+
+        function hideBrief() {
+            if(!isGameStarted) return;
+            document.getElementById('screen-brief').classList.add('hidden');
+            document.getElementById('screen-brief').classList.remove('flex');
+        }
+
+        function startGame() {
+            isGameStarted = true;
+            document.getElementById('screen-brief').classList.add('hidden');
+            document.getElementById('screen-brief').classList.remove('flex');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('screen-game').classList.add('flex');
+            
+            document.getElementById('start-btn').classList.add('hidden');
+            document.getElementById('resume-btn').classList.remove('hidden');
+            
+            renderExcel();
+            startTime = new Date();
+            
+            timerInterval = setInterval(() => {
+                const now = new Date();
+                const diff = Math.floor((now - startTime) / 1000);
+                const m = Math.floor(diff / 60).toString().padStart(2, '0');
+                const s = (diff % 60).toString().padStart(2, '0');
+                document.getElementById('timer').innerText = `${m}:${s}`;
+            }, 1000);
+        }
+
+        function switchTab(target) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab-' + target).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`button[data-target="${target}"]`).classList.add('active');
+        }
+
+        function finishTest() {
+            clearInterval(timerInterval);
+            const endTime = new Date();
+            const duration = Math.floor((endTime - startTime) / 1000);
+            
+            const inputs = {
+                // Masa
+                massUsed: document.getElementById('in-mass-used').value,
+                massRet: document.getElementById('in-mass-ret').value,
+                massStock: document.getElementById('in-mass-stock').value,
+                
+                // Folia
+                foilUsed: document.getElementById('in-foil-used').value,
+                foilRet: document.getElementById('in-foil-ret').value,
+                foilStock: document.getElementById('in-foil-stock').value,
+
+                // Kartonik
+                boxUsed: document.getElementById('in-box-used').value,
+                boxRet: document.getElementById('in-box-ret').value,
+                boxStock: document.getElementById('in-box-stock').value,
+
+                jtkw: document.getElementById('in-jtkw').value,
+                eff: document.getElementById('in-eff').value,
+                errors: document.getElementById('in-errors').value
+            };
+
+            let score = 0;
+            
+            // Masa: 1450 (Ilość na) - 500 (Zużycie) = 950 (Zwrot)
+            // Stan: 1450 - 1450 + 950 = 950
+            if(inputs.massUsed == 500 && inputs.massRet == 950 && inputs.massStock == 950) score++;
+            
+            // Folia: 50000 (Ilość na) - 5000 (Zużycie 10k*0.5) = 45000 (Zwrot)
+            // Stan: 50000 - 50000 + 45000 = 45000
+            if(inputs.foilUsed == 5000 && inputs.foilRet == 45000 && inputs.foilStock == 45000) score++;
+
+            // Kartonik: 15000 (Ilość na) - 10000 (Zużycie) = 5000 (Zwrot)
+            // Stan: 14279000 (Stary) - 15000 (Pobranie) + 5000 (Zwrot) = 14269000
+            if(inputs.boxUsed == 10000 && inputs.boxRet == 5000 && inputs.boxStock == 14269000) score++;
+
+            // JTKW ~19.42
+            if(inputs.jtkw > 19.0 && inputs.jtkw < 20.0) score++;
+
+            // Efektywność: 9979 / 12000 = 83.15%
+            if(inputs.eff > 83 && inputs.eff < 83.5) score++;
+
+            // Niezgodność Celia
+            if(inputs.errors.toLowerCase().includes("celia") || inputs.errors.toLowerCase().includes("nazwa")) score++;
+
+            const report = `RAPORT REKRUTACYJNY - DAX COSMETICS
+-------------------------------------
+Kandydat: ${candidateEmail}
+Data: ${endTime.toLocaleDateString()} ${endTime.toLocaleTimeString()}
+Czas pracy: ${Math.floor(duration/60)}m ${duration%60}s
+-------------------------------------
+ODPOWIEDZI KANDYDATA:
+
+1. MASA (Bilans):
+   - Zużycie: ${inputs.massUsed} (Oczekiwano: 500)
+   - Zwrot: ${inputs.massRet} (Oczekiwano: 950)
+   - NOWY STAN: ${inputs.massStock} (Oczekiwano: 950)
+
+2. FOLIA (Bilans):
+   - Zużycie: ${inputs.foilUsed} (Oczekiwano: 5000)
+   - Zwrot: ${inputs.foilRet} (Oczekiwano: 45000)
+   - NOWY STAN: ${inputs.foilStock} (Oczekiwano: 45000)
+
+3. KARTONIK (Bilans):
+   - Zużycie: ${inputs.boxUsed} (Oczekiwano: 10000)
+   - Zwrot: ${inputs.boxRet} (Oczekiwano: 5000)
+   - NOWY STAN: ${inputs.boxStock} (Oczekiwano: 14269000)
+
+4. JTKW (Koszt 1 szt.): ${inputs.jtkw} PLN
+   (Oczekiwano: ~19.42 PLN)
+
+5. Efektywność Pracy na Maszynie MW1: ${inputs.eff}%
+   (Oczekiwano: 83.15% - tylko dobre sztuki!)
+
+6. Zgłoszone Niezgodności:
+${inputs.errors}
+(Oczekiwano wykrycia błędu: Seria kartonika 25002126 w systemie to "Celia Pomadka" zamiast Yoskine)
+
+WYNIK PUNKTOWY: ${score}/6
+-------------------------------------
+KOD WERYFIKACYJNY: ${btoa(score + candidateEmail + duration).substring(0, 15)}
+`;
+
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('final-report-text').value = report;
+        }
+
+        function sendMail() {
+            const body = encodeURIComponent(document.getElementById('final-report-text').value);
+            const subject = encodeURIComponent("Wynik Testu Rekrutacyjnego: " + candidateEmail);
+            window.open(`mailto:dorothamer@gmail.com?subject=${subject}&body=${body}`);
+        }
+
+        function copyReport() {
+            const el = document.getElementById('final-report-text');
+            el.select();
+            document.execCommand('copy');
+            alert("Raport skopiowany! Wklej go do maila.");
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden && startTime) {
+                alert("NARUSZENIE ZASAD: Przełączono okno! Test został przerwany.");
+                location.reload();
+            }
+        });
+        
+        document.getElementById('fs-btn').onclick = () => {
+             if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+             else document.exitFullscreen();
+        }
+    </script>
+</body>
+</html>
